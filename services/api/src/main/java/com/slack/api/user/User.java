@@ -57,6 +57,11 @@ public class User {
         return displayName;
     }
 
+    // Added so UserService can update the display name.
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }

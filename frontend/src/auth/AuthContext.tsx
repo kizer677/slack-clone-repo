@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import * as authApi from '../api/auth'
+import * as usersApi from '../api/users'
 import { AuthContext, type AuthContextValue, type AuthUser } from './AuthContextDefinition'
 
 const STORAGE_KEY = 'slack-clone.auth'
@@ -57,8 +58,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
         })
       },
+      // Calls the new PATCH /api/users/me endpoint, then updates the stored
+      // user object so every component that reads `user.displayName` refreshes
+      // immediately — no page reload or re-login needed.
+      updateDisplayName: async (displayName: string) => {
+        if (!auth) throw new Error('Not authenticated')
+        const response = await usersApi.updateProfile(auth.token, displayName)
+        persist({
+          token: auth.token,
+          user: {
+            userId: response.userId,
+            email: response.email,
+            displayName: response.displayName,
+          },
+        })
+      },
       logout: () => persist(null),
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [auth],
   )
 
